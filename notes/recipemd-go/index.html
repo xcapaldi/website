@@ -15,96 +15,70 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<pre>
-<b role="heading" aria-level="1">RECIPEMD-GO</b>
-<span aria-hidden="true">===========</span>
-A Go library for parsing, scaling and rendering RecipeMD recipes.
-Source: <a href="https://github.com/xcapaldi/recipemd-go">https://github.com/xcapaldi/recipemd-go</a>
-Status: active                            Year: 2026
+<h1>RECIPEMD-GO<span aria-hidden="true">
+===========</span></h1>
+<p>A Go library for parsing, scaling and rendering RecipeMD recipes.</p>
+<p class="lines">Source: <a href="https://github.com/xcapaldi/recipemd-go">https://github.com/xcapaldi/recipemd-go</a>
+Status: active
+Year: 2026</p>
+<p>DRAFT. Drafted from the repo at b7cab5f; review before publishing.</p>
 
-DRAFT. Drafted from the repo at b7cab5f; review before publishing.
+<h2>WHAT<span aria-hidden="true">
+----</span></h2>
+<p>Parses RecipeMD <a href="#r1">[1]</a>, a Markdown convention for recipes, into a typed Recipe: title, tags, yields, ingredient groups, instructions. Scales by a factor or a target yield, inlines linked sub-recipes, and renders to Markdown, JSON or HTML. Examples double as small CLIs: parse, scale, flatten, renderhtml, customhtml.</p>
 
-<b role="heading" aria-level="2">WHAT</b>
-<span aria-hidden="true">----</span>
-Parses RecipeMD <a href="#r1">[1]</a>, a Markdown convention for recipes, into a typed
-Recipe: title, tags, yields, ingredient groups, instructions. Scales
-by a factor or a target yield, inlines linked sub-recipes, and
-renders to Markdown, JSON or HTML. Examples double as small CLIs:
-parse, scale, flatten, renderhtml, customhtml.
+<h2>WHY<span aria-hidden="true">
+---</span></h2>
+<p>From the README: of the plain-text recipe formats (Open Recipe Format, hrecipe, schema.org, Cooklang), RecipeMD is the one that stays readable in its raw form, for people and for AI agents.</p>
+<p>TODO(xavier): why a Go implementation in particular?</p>
 
-<b role="heading" aria-level="2">WHY</b>
-<span aria-hidden="true">---</span>
-From the README: of the plain-text recipe formats (Open Recipe
-Format, hrecipe, schema.org, Cooklang), RecipeMD is the one that
-stays readable in its raw form, for people and for AI agents.
-TODO(xavier): why a Go implementation in particular?
-
-<b role="heading" aria-level="2">HOW</b>
-<span aria-hidden="true">---</span>
-One dependency: goldmark <a href="#r2">[2]</a> for the CommonMark AST.
-
-Parsing is split-first:
-
-  raw .md --splitSections--&gt; preamble | ingredients | instructions
+<h2>HOW<span aria-hidden="true">
+---</span></h2>
+<p>One dependency: goldmark <a href="#r2">[2]</a> for the CommonMark AST.</p>
+<p>Parsing is split-first:</p>
+<pre>  raw .md --splitSections--&gt; preamble | ingredients | instructions
                                  |           |
-                          parsePreamble  ingredient groups (H2+)
+                          parsePreamble  ingredient groups (H2+)</pre>
+<p>splitSections asks goldmark which "---" are real thematic breaks (not inside fenced code, not setext H2 underlines), then scans the raw lines for exact byte offsets. Content the AST doesn't expose as nodes (link reference definitions, setext underlines, fence delimiters) is kept that way.</p>
+<p>Amounts accept integers, decimals, fractions, mixed fractions (1 1/2) and Unicode vulgar fractions. Parse takes an io.Reader and returns every parse error with its position, not just the first.</p>
 
-splitSections asks goldmark which "---" are real thematic breaks
-(not inside fenced code, not setext H2 underlines), then scans the
-raw lines for exact byte offsets. Content the AST doesn't expose as
-nodes (link reference definitions, setext underlines, fence
-delimiters) is kept that way.
-
-Amounts accept integers, decimals, fractions, mixed fractions
-(1 1/2) and Unicode vulgar fractions. Parse takes an io.Reader and
-returns every parse error with its position, not just the first.
-
-<b role="heading" aria-level="2">NUMBERS</b>
-<span aria-hidden="true">-------</span>
-Measured 2026-11-30 at b7cab5f:
-
-  library code     1894 lines Go (non-test)
+<h2>NUMBERS<span aria-hidden="true">
+-------</span></h2>
+<p>Measured 2026-11-30 at b7cab5f:</p>
+<pre>  library code     1894 lines Go (non-test)
   test code        1736 lines Go
   tests            278 passing (incl. subtests)
   coverage         94.4% of statements
   canonical suite  RecipeMD reference test cases <a href="#r3">[3]</a>, plus golden
-                   tests
-
-Crude benchmark from the README, parse and scale a short recipe,
-100 runs:
-
-  implementation          avg/run   speedup
+                   tests</pre>
+<p>Crude benchmark from the README, parse and scale a short recipe, 100 runs:</p>
+<pre>  implementation          avg/run   speedup
   ----------------------  -------   -------
   Python recipemd 5.0.0   139.5 ms       1x
-  Go (examples/scale)       4.3 ms      32x
+  Go (examples/scale)       4.3 ms      32x</pre>
+<p>Per the README, the gap comes from Go itself, not from clever code.</p>
 
-Per the README, the gap comes from Go itself, not from clever code.
+<h2>WHAT BROKE<span aria-hidden="true">
+----------</span></h2>
+<ul>
+<li>A "---" inside a fenced code block was treated as a section break.</li>
+<li>GFM task lists ("- [x] *1 cup* flour") put the checkbox into the ingredient text. The parser now skips the TaskCheckBox node.</li>
+<li>Adjacent emphasis and code spans merged with the previous word. Text nodes were trimmed one by one, with a synthetic space only between consecutive text nodes. Now written verbatim, trimmed once.</li>
+<li>The first parser was a single-pass state machine with exclude ranges. Replaced by the split-first design above.</li>
+<li>Known limitation: in HTML output, a reference-style link only resolves if its definition is in the same section as its use. Ingredient links point at raw .md paths.</li>
+</ul>
+<p>TODO(xavier): anything else? This is the section readers care about.</p>
 
-<b role="heading" aria-level="2">WHAT BROKE</b>
-<span aria-hidden="true">----------</span>
-- A "---" inside a fenced code block was treated as a section break.
-- GFM task lists ("- [x] *1 cup* flour") put the checkbox into the
-  ingredient text. The parser now skips the TaskCheckBox node.
-- Adjacent emphasis and code spans merged with the previous word.
-  Text nodes were trimmed one by one, with a synthetic space only
-  between consecutive text nodes. Now written verbatim, trimmed once.
-- The first parser was a single-pass state machine with exclude
-  ranges. Replaced by the split-first design above.
-- Known limitation: in HTML output, a reference-style link only
-  resolves if its definition is in the same section as its use.
-  Ingredient links point at raw .md paths.
+<h2>WHAT I'D CHANGE<span aria-hidden="true">
+---------------</span></h2>
+<p>TODO(xavier)</p>
 
-TODO(xavier): anything else? This is the section readers care about.
-
-<b role="heading" aria-level="2">WHAT I&#x27;D CHANGE</b>
-<span aria-hidden="true">---------------</span>
-TODO(xavier)
-
-<b role="heading" aria-level="2">REFERENCES</b>
-<span aria-hidden="true">----------</span>
-<span id="r1">[1]</span> <a href="https://recipemd.org/specification.html">https://recipemd.org/specification.html</a>
-<span id="r2">[2]</span> <a href="https://github.com/yuin/goldmark">https://github.com/yuin/goldmark</a>
-<span id="r3">[3]</span> <a href="https://github.com/tstehr/RecipeMD/tree/master/test">https://github.com/tstehr/RecipeMD/tree/master/test</a>
-</pre>
+<h2>REFERENCES<span aria-hidden="true">
+----------</span></h2>
+<ul class="refs">
+<li id="r1">[1] <a href="https://recipemd.org/specification.html">https://recipemd.org/specification.html</a></li>
+<li id="r2">[2] <a href="https://github.com/yuin/goldmark">https://github.com/yuin/goldmark</a></li>
+<li id="r3">[3] <a href="https://github.com/tstehr/RecipeMD/tree/master/test">https://github.com/tstehr/RecipeMD/tree/master/test</a></li>
+</ul>
 </body>
 </html>

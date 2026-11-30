@@ -5,10 +5,9 @@ build step. Edit the files by hand.
 
 ## Layout
 
-Every page is HTML that looks like a text file: one `<pre>`, hard-wrapped
-at ~72 columns (homepage 56), dash-underlined headings, ASCII tables.
-There are no .txt files; curl gets a plain-text rendering of any page
-(see Deploy).
+Every page is HTML that looks like a ~72-column text file on desktop and
+reflows on phones. There are no .txt files; curl gets a plain-text
+rendering of any page, hard-wrapped at 72 (see Deploy).
 
 ```
 index.html              homepage
@@ -34,28 +33,24 @@ Keep in sync by hand:
 
 ## Writing a page
 
-Copy an existing page (`notes/nanoprep/index.html` has figures) and edit
-the text inside `<pre>`. Type it exactly as it should look: wrap lines
-by hand at 72 columns, blank lines between sections.
+Copy an existing page (`notes/nanoprep/index.html` has figures) and edit.
+Don't hard-wrap prose: the browser wraps it on screen and `plain.js`
+wraps it at 72 for curl. Only `<pre>` keeps its line breaks.
 
-```html
-<pre>
-<b role="heading" aria-level="1">TITLE</b>
-<span aria-hidden="true">=====</span>
-Text, hard-wrapped. Links are normal: <a href="/log/">/log/</a>
+| Want | Markup |
+|---|---|
+| Heading | `<h2>NAME<span aria-hidden="true">` newline `----</span></h2>` |
+| Paragraph | `<p>...</p>` |
+| Lines kept as typed (short metadata) | `<p class="lines">...</p>` |
+| "- " bullets | `<ul><li>...</li></ul>` |
+| Numbered list | `<ol><li>...</li></ol>` (`class="spaced"` for blank lines between) |
+| Reference list | `<ul class="refs"><li id="r1">[1] ...</li></ul>`; cite as `<a href="#r1">[1]</a>` |
+| Dated entries | `<ul class="log"><li><span class="muted">2026-11-30</span>  text</li></ul>` |
+| Homepage project row | `<ul class="built"><li><span class="name">x</span><span class="desc">...</span> ...</li></ul>` |
+| ASCII diagram or table | `<pre>...</pre>` (scrolls sideways on phones) |
+| Secondary info | `<span class="muted">` |
 
-<b role="heading" aria-level="2">SECTION</b>
-<span aria-hidden="true">-------</span>
-<span class="muted">2026-12-01</span>  muted for dates and secondary info
-Cite <a href="#r1">[1]</a>, define it under REFERENCES as
-<span id="r1">[1]</span> https://...
-</pre>
-```
-
-`role="heading"` keeps headings navigable for screen readers;
-`aria-hidden` stops them reading the underline. Escape `<`, `>`, `&` in
-text as `&lt;`, `&gt;`, `&amp;`. Use `class="code"` for a block with the
-code background.
+Escape `<`, `>` and `&` in text as `&lt;`, `&gt;`, `&amp;`.
 
 ## Palette
 
@@ -76,14 +71,13 @@ Links are always underlined. Don't add colours beyond this table.
 
 ## Figures and media
 
-Close the `<pre>`, add the figure, reopen the `<pre>`. Put files in
-`media/<name>/` (budget ~200 KB each).
+Put files in `media/<name>/` (budget ~200 KB each) and add between
+blocks:
 
 ```html
-</pre>
-<figure><img src="/media/<name>/shot.png" width="1002" height="832" loading="lazy" alt="What the picture shows, in enough detail to stand in for it.">
+<figure><img src="/media/<name>/shot.png" width="1002" height="832" loading="lazy"
+     alt="What the picture shows, in enough detail to stand in for it.">
 <figcaption>Fig. 1  Short caption.</figcaption></figure>
-<pre>
 ```
 
 Number figures by hand in the caption (curl sees the caption text).
@@ -109,9 +103,11 @@ Copy everything except `deploy/`, `.git/` and `README.md` to the web
 root. Install njs (`apt install libnginx-mod-http-js`), copy
 `deploy/plain.js` to `/etc/nginx/njs/`, merge `deploy/nginx.conf`.
 
-- curl, wget, httpie (or `Accept: text/plain`) asking for a page get a
-  plain-text rendering: the page text with tags stripped, links listed
-  as numbered references, images as `[image: url]`
+- curl, wget, httpie (or `Accept: text/plain`) asking for a page (a URL
+  ending in `/`) get a plain-text rendering laid out at 72 columns:
+  wrapped paragraphs, hanging indents, `<pre>` verbatim, links listed as
+  numbered references, images as `[image: url]`. Calculators, PDFs and
+  images are served as-is.
 - `Vary: User-Agent, Accept`; charset utf-8; `404.html`; clean `/dir/`
   URLs (`/notes/fondle` redirects to `/notes/fondle/`)
 
