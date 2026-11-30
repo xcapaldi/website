@@ -1,19 +1,23 @@
-/* Notes pages with figures (notes/<project>.html).
-   Looks like a 72-column text file on desktop, but prose reflows on
-   phones. Hard-wrap only inside <pre class="fixed"> (diagrams, tables). */
+/* Every page except the homepage and 404 (those inline their CSS).
+   Looks like a 72-column text file on desktop; prose reflows on phones.
+   Hard-wrap only inside <pre class="fixed"> (diagrams, tables). */
 body { margin: 0 auto; padding: 1rem .75rem; max-width: 72ch;
        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
                     "Liberation Mono", monospace;
        font-size: 15px; line-height: 1.45;
        background: #fff; color: #111; counter-reset: fig; }
-h1, h2, p, ul, pre, figure { font: inherit; margin: 0 0 1.45em; padding: 0; }
+h1, h2, p, ul, ol, pre, figure { font: inherit; margin: 0 0 1.45em; padding: 0; }
 h1, h2 { font-weight: bold; white-space: pre; margin: 0; }
 p.lines { white-space: pre-line; }
 ul { list-style: none; padding-left: 2ch; }
+ol { padding-left: 4ch; }
 ul li::before { content: "- "; margin-left: -2ch; }
 ul.refs { padding-left: 4ch; }
 ul.refs li::before { content: none; }
 ul.refs li { text-indent: -4ch; }
+ul.log { padding-left: 12ch; }
+ul.log li { text-indent: -12ch; white-space: pre-wrap; }
+ul.log li::before { content: none; }
 pre.fixed { white-space: pre; overflow-x: auto; }
 a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
 figure img, figure video { display: block; width: 100%; height: auto;

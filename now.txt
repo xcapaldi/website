@@ -1,3 +1,0 @@
-recipemd-go: parsing, scaling and rendering RecipeMD
-recipes in Go.
-Rebuilding this site as plain text.

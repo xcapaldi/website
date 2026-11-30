@@ -56,13 +56,13 @@ https://www.linkedin.com/in/xavier-capaldi-452a9292
 REFERENCES
 ----------
 [1]  https://www.optable.co/
-[2]  https://xcapaldi.com/notes/recipemd-go.txt
-[3]  https://xcapaldi.com/notes/ob-d2.txt
-[4]  https://xcapaldi.com/notes/nanoprep.txt
-[5]  https://xcapaldi.com/notes/cryptopals-go.txt
-[6]  https://xcapaldi.com/notes/fondle.txt
-[7]  https://xcapaldi.com/notes/tbkm.txt
-[8]  https://xcapaldi.com/notes/whyknot.txt
-[9]  https://xcapaldi.com/notes/arduino-uno.txt
-[10] https://xcapaldi.com/log.txt
-[11] https://xcapaldi.com/papers.txt
+[2]  https://xcapaldi.com/notes/recipemd-go.html
+[3]  https://xcapaldi.com/notes/ob-d2.html
+[4]  https://xcapaldi.com/notes/nanoprep.html
+[5]  https://xcapaldi.com/notes/cryptopals-go.html
+[6]  https://xcapaldi.com/notes/fondle.html
+[7]  https://xcapaldi.com/notes/tbkm.html
+[8]  https://xcapaldi.com/notes/whyknot.html
+[9]  https://xcapaldi.com/notes/arduino-uno.html
+[10] https://xcapaldi.com/log.html
+[11] https://xcapaldi.com/papers.html
