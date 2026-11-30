@@ -4,6 +4,7 @@ Nanopore formation, growth, conditioning and characterisation with a
 Keithley 2400 SourceMeter.
 Source: https://github.com/xcapaldi/nanoprep
 Status: done                              Year: 2022
+With figures: https://xcapaldi.com/notes/nanoprep.html
 
 DRAFT. Drafted from the repo at 218ed3f; review before publishing.
 
@@ -54,6 +55,13 @@ WHAT BROKE
 - Two full rewrites in two months (2022-07-24, 2022-08-22) to get to
   the modular config design.
 TODO(xavier): hardware or lab surprises: drift, leaks, GPIB quirks?
+
+FIGURES
+-------
+Fig. 1  Main window, from an earlier version of the interface.
+        https://xcapaldi.com/media/nanoprep/conditioning-interface.png
+Fig. 2  quick-plot.py: a data CSV dropped onto the script.
+        https://xcapaldi.com/media/nanoprep/quick-plot.png
 
 WHAT I'D CHANGE
 ---------------

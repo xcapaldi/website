@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>nanoprep - Xavier Capaldi</title>
+<meta name="description" content="Nanopore formation, growth, conditioning and characterisation with a Keithley 2400 SourceMeter.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="nanoprep">
+<meta property="og:description" content="Nanopore formation, growth, conditioning and characterisation with a Keithley 2400 SourceMeter.">
+<meta property="og:url" content="https://xcapaldi.com/notes/nanoprep.html">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+<link rel="alternate" type="text/plain" href="/notes/nanoprep.txt">
+<link rel="stylesheet" href="/assets/notes.css">
+</head>
+<body>
+<!-- Text mirrors notes/nanoprep.txt. Edit both. -->
+<h1>NANOPREP<span aria-hidden="true">
+========</span></h1>
+<p>Nanopore formation, growth, conditioning and characterisation with a Keithley 2400 SourceMeter.</p>
+<p class="lines">Source: <a href="https://github.com/xcapaldi/nanoprep">https://github.com/xcapaldi/nanoprep</a>
+Status: done
+Year: 2022
+Plain text: <a href="/notes/nanoprep.txt">nanoprep.txt</a></p>
+<p>DRAFT. Drafted from the repo at 218ed3f; review before publishing.</p>
+
+<h2>WHAT<span aria-hidden="true">
+----</span></h2>
+<p>A PyMeasure [1] application that drives a Keithley 2400 SourceMeter over GPIB (NI GPIB-USB-HS+) to make solid-state nanopores and grow them to a target size: pulses, controlled breakdown, IV curves, pore size estimates from conductance. Experiments are written as Python "protocols" in a config file.</p>
+<figure>
+  <img src="/media/nanoprep/conditioning-interface.png" width="1002" height="832" loading="lazy"
+       alt="NanoPrep main window. Left: input parameters (GPIB address, compliance current, solution conductivity, pore length) and the Grow to dimension protocol with a 20 nm cutoff. Right: live plot of current against time with two 1 microamp pulses. Below: the run queue with progress and status.">
+  <figcaption>Main window, from an earlier version of the interface.</figcaption>
+</figure>
+
+<h2>WHY<span aria-hidden="true">
+---</span></h2>
+<p>Inspired by Beamish et al., precise size control of solid-state nanopores with high electric fields [2].</p>
+<p>TODO(xavier): what did the lab use before, and what did this fix?</p>
+
+<h2>HOW<span aria-hidden="true">
+---</span></h2>
+<ul>
+<li>The config file is Python. It defines UI defaults and one or more Protocol subclasses, each with a name and a static run(parameters). Drop a config onto nanoprep.py to start with only those protocols.</li>
+<li>utilities/ wraps PyMeasure: aborter (stop a run), emitter (data and progress), timer, a pore size calculator [3], and quick plotters.</li>
+<li>helpers/ holds reusable protocol pieces (IV curve, pulses, CBD, leak test, pipette offset) with date versioning: iv_2022_0, iv_2022_1. A change makes a new module, so old configs keep running unchanged.</li>
+<li>State numbers in the data (0-9 sizing, 10-19 pulses, 20-29 formation) make the CSV easy to filter afterwards.</li>
+</ul>
+<pre class="fixed">  config.py --&gt; Protocol.run(p) --&gt; helpers --&gt; Keithley 2400
+                       |                         (GPIB)
+                    emitter --&gt; CSV + live plot</pre>
+
+<h2>NUMBERS<span aria-hidden="true">
+-------</span></h2>
+<p>About 2040 lines of Python. 16 commits, 2022-06-24 to 2022-11-07. Tested only on Windows (NI-VISA and NI-488.2 drivers).</p>
+<p>TODO(xavier): pores made, sizes reached, time per pore, if known.</p>
+
+<h2>WHAT BROKE<span aria-hidden="true">
+----------</span></h2>
+<ul>
+<li>From the README: "sustained" data (repeat the last value instead of NaN) makes PyMeasure's live plot flicker and vanish when a run ends. The workaround is the standalone quick-plot scripts, which interpolate over NaN.</li>
+<li>Two full rewrites in two months (2022-07-24, 2022-08-22) to get to the modular config design.</li>
+</ul>
+<figure>
+  <img src="/media/nanoprep/quick-plot.png" width="797" height="543" loading="lazy"
+       alt="Two stacked plots from quick-plot.py for one run. Top: state and estimated pore diameter against time. Bottom: current and voltage, six pulses of about 1000 nA at 10 V.">
+  <figcaption>quick-plot.py: a data CSV dropped onto the script.</figcaption>
+</figure>
+<p>TODO(xavier): hardware or lab surprises: drift, leaks, GPIB quirks?</p>
+
+<h2>WHAT I'D CHANGE<span aria-hidden="true">
+---------------</span></h2>
+<p>TODO(xavier)</p>
+
+<h2>REFERENCES<span aria-hidden="true">
+----------</span></h2>
+<ul class="refs">
+<li>[1] <a href="https://pymeasure.readthedocs.io/">https://pymeasure.readthedocs.io/</a></li>
+<li>[2] Beamish, Kwok, Tabard-Cossa, Godin, Precise control of the size and noise of solid-state nanopores using high electric fields, Nanotechnology 23, 405301 (2012). <a href="https://doi.org/10.1088/0957-4484/23/40/405301">https://doi.org/10.1088/0957-4484/23/40/405301</a></li>
+<li>[3] Pore size model from the Dekker group, Nanotechnology 22, 315101 (2011). <a href="https://doi.org/10.1088/0957-4484/22/31/315101">https://doi.org/10.1088/0957-4484/22/31/315101</a></li>
+</ul>
+</body>
+</html>
