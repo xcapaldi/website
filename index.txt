@@ -25,7 +25,7 @@ tbkm           knot model in the terminal 2020  [7]
 whyknot        draw knots, analyse them   2019  [8]
 arduino-uno    DIY ATmega328P Uno board   2019  [9]
 
-Notes: https://xcapaldi.com/notes/<name>.txt
+Notes:  https://xcapaldi.com/notes/<name>.html
 Source: https://github.com/xcapaldi/<name>
 
 LOG
