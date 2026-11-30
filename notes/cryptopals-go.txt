@@ -1,0 +1,68 @@
+CRYPTOPALS-GO
+=============
+Solutions to the cryptopals crypto challenges in Go.
+Source: https://github.com/xcapaldi/cryptopals-go
+Status: inactive since 2022-01            Year: 2021-2022
+
+DRAFT. Drafted from the repo at 5c929f3; review before publishing.
+TODO(xavier): status. Archived, or are you picking it back up?
+
+WHAT
+----
+Challenges 1-9 of cryptopals [1] (all of set 1, the start of set 2),
+one standalone Go program per challenge. Write-ups and the problem
+text live in a literate org file (README.org) that tangles to the .go
+files.
+
+WHY
+---
+TODO(xavier): why cryptopals, why Go, why then?
+
+HOW
+---
+Standard library only: encoding/hex, encoding/base64, crypto/aes,
+bufio, bytes. No third-party code.
+
+Breaking repeating-key XOR (challenge 6) is the interesting one:
+
+  1. guess key sizes 2..40
+  2. score each size by normalised Hamming distance between blocks
+  3. keep the three best sizes
+  4. split the ciphertext into key-size blocks, transpose
+  5. solve each column as single-byte XOR, scored by English
+     letter frequency
+  6. join the column keys into the full key
+
+NUMBERS
+-------
+9 challenges solved. 700 lines of Go across 9 files. 11 commits,
+2021-12-29 to 2022-01-17.
+
+WHAT BROKE
+----------
+Challenge 6 doesn't recover the key cleanly. The README says so: the
+best guess is "TER(IN$TOR X: BRIN\" TH  NOI6E" and the real key,
+"Terminator X: Bring the noise", is fixed by hand.
+
+Found while drafting these notes (2026-11-30, by running the code):
+
+- The base64 decode runs in place (Decode(src, src)) and the length
+  it returns is thrown away, so the buffer keeps trailing undecoded
+  bytes. Truncating to the decoded length improves the recovered key
+  to "TER(INATOR X: BRING THE NOISE".
+- The rest is case. The scorer folds upper case to lower case, and
+  flipping bit 0x20 of a key byte only flips the case of the letters
+  in that column, so the scorer can't tell those two keys apart.
+- Key-size ranking: the "best three" insert overwrites the first
+  slot it beats instead of shifting the others down, and the average
+  uses a fixed 4 block pairs (blockPairs is computed, then unused).
+
+TODO(xavier): confirm the above, and add whatever else bit you.
+
+WHAT I'D CHANGE
+---------------
+TODO(xavier)
+
+REFERENCES
+----------
+[1] https://cryptopals.com/

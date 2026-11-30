@@ -1,0 +1,52 @@
+WHYKNOT
+=======
+Draw a knot by hand, get its parameters.
+Source: https://github.com/xcapaldi/whyknot
+Status: archived                          Year: 2019
+
+DRAFT. Drafted from the repo at 0bede2f; review before publishing.
+TODO(xavier): status.
+
+WHAT
+----
+A Tkinter canvas for drawing 2D diagrams of 3D knots seen in physical
+experiments. Each drawing is analysed by pyknotid [1]. Results go to
+CSV and raw coordinates to JSON, with a 3D plot to check the drawing.
+Written with Luc Capaldi.
+
+WHY
+---
+pyknotid can identify knots but had no easy way to enter knots from
+experiments. Used in Time-dependent knotting of agitated chains,
+Phys. Rev. E 103, 032501 (2021) [2].
+
+HOW
+---
+TODO(xavier): how crossings (bridges) are detected and encoded.
+
+NUMBERS
+-------
+971 lines of Python. Started 2019-05-06; first pygame, then Tkinter
+from 2019-05-09.
+
+WHAT BROKE
+----------
+Known bugs, from the README:
+- Sometimes no bridge is drawn at a crossing. Cause unknown.
+  Redrawing usually fixes it.
+- Sometimes a real knot is identified as the unknot. Redrawing
+  usually fixes it.
+The repo has three near-identical copies of the program (whyknot.py,
+whyknot_identify.py, whyknot-big-boys.py) instead of flags.
+TODO(xavier): what the variants were for.
+
+WHAT I'D CHANGE
+---------------
+TODO(xavier). Kyle Miller's KnotFolio [3] does similar work and can
+import images.
+
+REFERENCES
+----------
+[1] https://github.com/SPOCKnots/pyknotid
+[2] https://journals.aps.org/pre/abstract/10.1103/PhysRevE.103.032501
+[3] https://github.com/kmill/knotfolio

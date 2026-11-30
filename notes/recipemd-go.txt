@@ -1,0 +1,89 @@
+RECIPEMD-GO
+===========
+A Go library for parsing, scaling and rendering RecipeMD recipes.
+Source: https://github.com/xcapaldi/recipemd-go
+Status: active                            Year: 2026
+
+DRAFT. Drafted from the repo at b7cab5f; review before publishing.
+
+WHAT
+----
+Parses RecipeMD [1], a Markdown convention for recipes, into a typed
+Recipe: title, tags, yields, ingredient groups, instructions. Scales
+by a factor or a target yield, inlines linked sub-recipes, and
+renders to Markdown, JSON or HTML. Examples double as small CLIs:
+parse, scale, flatten, renderhtml, customhtml.
+
+WHY
+---
+From the README: of the plain-text recipe formats (Open Recipe
+Format, hrecipe, schema.org, Cooklang), RecipeMD is the one that
+stays readable in its raw form, for people and for AI agents.
+TODO(xavier): why a Go implementation in particular?
+
+HOW
+---
+One dependency: goldmark [2] for the CommonMark AST.
+
+Parsing is split-first:
+
+  raw .md --splitSections--> preamble | ingredients | instructions
+                                 |           |
+                          parsePreamble  ingredient groups (H2+)
+
+splitSections asks goldmark which "---" are real thematic breaks
+(not inside fenced code, not setext H2 underlines), then scans the
+raw lines for exact byte offsets. Content the AST doesn't expose as
+nodes (link reference definitions, setext underlines, fence
+delimiters) is kept that way.
+
+Amounts accept integers, decimals, fractions, mixed fractions
+(1 1/2) and Unicode vulgar fractions. Parse takes an io.Reader and
+returns every parse error with its position, not just the first.
+
+NUMBERS
+-------
+Measured 2026-11-30 at b7cab5f:
+
+  library code     1894 lines Go (non-test)
+  test code        1736 lines Go
+  tests            278 passing (incl. subtests)
+  coverage         94.4% of statements
+  canonical suite  RecipeMD reference test cases [3], plus golden
+                   tests
+
+Crude benchmark from the README, parse and scale a short recipe,
+100 runs:
+
+  implementation          avg/run   speedup
+  ----------------------  -------   -------
+  Python recipemd 5.0.0   139.5 ms       1x
+  Go (examples/scale)       4.3 ms      32x
+
+Per the README, the gap comes from Go itself, not from clever code.
+
+WHAT BROKE
+----------
+- A "---" inside a fenced code block was treated as a section break.
+- GFM task lists ("- [x] *1 cup* flour") put the checkbox into the
+  ingredient text. The parser now skips the TaskCheckBox node.
+- Adjacent emphasis and code spans merged with the previous word.
+  Text nodes were trimmed one by one, with a synthetic space only
+  between consecutive text nodes. Now written verbatim, trimmed once.
+- The first parser was a single-pass state machine with exclude
+  ranges. Replaced by the split-first design above.
+- Known limitation: in HTML output, a reference-style link only
+  resolves if its definition is in the same section as its use.
+  Ingredient links point at raw .md paths.
+
+TODO(xavier): anything else? This is the section readers care about.
+
+WHAT I'D CHANGE
+---------------
+TODO(xavier)
+
+REFERENCES
+----------
+[1] https://recipemd.org/specification.html
+[2] https://github.com/yuin/goldmark
+[3] https://github.com/tstehr/RecipeMD/tree/master/test

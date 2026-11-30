@@ -1,0 +1,35 @@
+ARDUINO-UNO
+===========
+A DIY board for the ATmega328P with nearly full Uno functionality.
+Source: TODO(xavier): schematics, board files, photos?
+Status: done                              Year: 2019
+
+DRAFT. The only source is one line on the old site. Everything else
+needs Xavier.
+
+WHAT
+----
+Designed and fabricated a board for the ATmega328P microcontroller
+with nearly full Arduino Uno functionality.
+TODO(xavier): what "nearly" leaves out.
+
+WHY
+---
+TODO(xavier)
+
+HOW
+---
+TODO(xavier): schematic tool, PCB or perfboard, fab, programmer or
+bootloader, USB-serial.
+
+NUMBERS
+-------
+TODO(xavier): part count, cost, board size. Omit if unknown.
+
+WHAT BROKE
+----------
+TODO(xavier)
+
+WHAT I'D CHANGE
+---------------
+TODO(xavier)
