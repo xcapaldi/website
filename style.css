@@ -1,0 +1,30 @@
+/* The one stylesheet for every page. Palette: see README. */
+:root {
+  --bg:#fbfaf7; --code:#efede6; --fg:#1a1a1a; --muted:#5f5f5f;
+  --link:#8a4b00; --visited:#6e3d6e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#111111; --code:#1d1d1d; --fg:#e4e4e4; --muted:#9a9a9a;
+    --link:#ffb000; --visited:#c0a0d0;
+  }
+}
+html { color-scheme: light dark; }
+body {
+  margin:0 auto; padding:1rem; max-width:76ch;
+  background:var(--bg); color:var(--fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+               "Liberation Mono", monospace;
+  font-size: clamp(12px, 2.6vw, 15px); line-height:1.45;
+}
+pre { margin:0; white-space:pre; overflow-x:auto; font:inherit; }
+pre b { font-weight:bold; }
+a { color:var(--link); text-decoration:underline; }
+a:visited { color:var(--visited); }
+.muted { color:var(--muted); }
+.code { background:var(--code); display:block; padding:.5em 1ch; }
+figure { margin:1.45em 0; }
+figure img { display:block; max-width:100%; height:auto;
+             border:1px solid var(--muted); }
+figcaption { color:var(--muted); }
+input, select, button { font:inherit; }

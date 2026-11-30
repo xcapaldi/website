@@ -5,87 +5,122 @@ build step. Edit the files by hand.
 
 ## Layout
 
-Every page is HTML made to look like a text file. The one real text file
-is `index.txt`, which nginx serves to `curl xcapaldi.com`.
+Every page is HTML that looks like a text file: one `<pre>`, hard-wrapped
+at ~72 columns (homepage 56), dash-underlined headings, ASCII tables.
+There are no .txt files; curl gets a plain-text rendering of any page
+(see Deploy).
 
 ```
-index.html          homepage, 56 columns, inline CSS
-index.txt           plain-text twin of the homepage, for curl/wget
-404.html            not-found page, inline CSS
-now.html            what I'm building now
-log.html            dated lab notebook, newest first
-papers.html         publications and theses
-notes/<name>.html   one notes page per project
-media/<name>/       images and video for notes pages
-assets/page.css     shared style for every page except index and 404
-assets/             PDFs, images, favicons, calculator CSS/JS (URLs stable)
+index.html              homepage
+now/index.html          /now/     what I'm building now
+log/index.html          /log/     dated lab notebook, newest first
+papers/index.html       /papers/  publications and theses
+notes/<name>/index.html /notes/<name>/  one notes page per project
+404.html                not-found page
+style.css               the one stylesheet (palette below)
+favicon.svg, favicon.ico, apple-touch-icon.png
+media/<name>/           images and video for notes pages
+assets/                 PDFs, images, old favicons, calculator JS (URLs stable)
 koh-calculator.html, pore-calculator.html   old JS calculators
-deploy/nginx.conf   server config (not part of the site)
+deploy/                 nginx.conf + plain.js (not part of the site)
 ```
 
 Keep in sync by hand:
 
-- NOW: `now.html`, and the NOW block in `index.html` and `index.txt`.
-- LOG: add the entry at the top of `log.html`, then copy the latest few
-  into `index.html` and `index.txt`.
-- New project: `notes/<name>.html`, plus a row in BUILT in `index.html`
-  and `index.txt` (and its reference number in `index.txt`).
+- NOW: `now/index.html` and the NOW block in `index.html`.
+- LOG: add the entry at the top of `log/index.html`, copy the latest few
+  into `index.html`.
+- New project: `notes/<name>/index.html`, plus a row in BUILT.
 
 ## Writing a page
 
-Copy an existing notes page (`notes/nanoprep.html` has figures) and edit.
-Don't hard-wrap prose; the browser wraps it at 72 columns on desktop and
-reflows it on phones.
+Copy an existing page (`notes/nanoprep/index.html` has figures) and edit
+the text inside `<pre>`. Type it exactly as it should look: wrap lines
+by hand at 72 columns, blank lines between sections.
 
-| Want | Markup |
-|---|---|
-| Heading | `<h2>NAME<span aria-hidden="true">` newline `----</span></h2>` |
-| Paragraph | `<p>...</p>` |
-| Lines kept as typed (short metadata) | `<p class="lines">...</p>` |
-| "- " bullets | `<ul><li>...</li></ul>` |
-| Numbered list | `<ol><li>...</li></ol>` |
-| Reference list | `<ul class="refs"><li id="r1">[1] ...</li></ul>`; cite as `<a href="#r1">[1]</a>` |
-| Dated entries | `<ul class="log"><li>2026-11-30  text</li></ul>` |
-| ASCII diagram or table | `<pre class="fixed">...</pre>` (scrolls on phones) |
-| Figure | see below |
+```html
+<pre>
+<b role="heading" aria-level="1">TITLE</b>
+<span aria-hidden="true">=====</span>
+Text, hard-wrapped. Links are normal: <a href="/log/">/log/</a>
 
-Escape `<`, `>` and `&` in text as `&lt;`, `&gt;`, `&amp;`.
+<b role="heading" aria-level="2">SECTION</b>
+<span aria-hidden="true">-------</span>
+<span class="muted">2026-12-01</span>  muted for dates and secondary info
+Cite <a href="#r1">[1]</a>, define it under REFERENCES as
+<span id="r1">[1]</span> https://...
+</pre>
+```
+
+`role="heading"` keeps headings navigable for screen readers;
+`aria-hidden` stops them reading the underline. Escape `<`, `>`, `&` in
+text as `&lt;`, `&gt;`, `&amp;`. Use `class="code"` for a block with the
+code background.
+
+## Palette
+
+Defined once in `style.css`; follows the visitor's light/dark setting.
+Contrast against the background (all pass WCAG AA, also on the code
+background):
+
+| Role | Light | Dark |
+|---|---|---|
+| Background | #fbfaf7 | #111111 |
+| Code background | #efede6 | #1d1d1d |
+| Text | #1a1a1a (16.7) | #e4e4e4 (14.9) |
+| Muted text | #5f5f5f (6.1) | #9a9a9a (6.7) |
+| Link | #8a4b00 (6.5) | #ffb000 (10.3) |
+| Visited link | #6e3d6e (7.9) | #c0a0d0 (8.3) |
+
+Links are always underlined. Don't add colours beyond this table.
 
 ## Figures and media
 
-Put files in `media/<name>/` (budget ~200 KB each) and use:
+Close the `<pre>`, add the figure, reopen the `<pre>`. Put files in
+`media/<name>/` (budget ~200 KB each).
 
 ```html
-<figure>
-  <img src="/media/<name>/shot.png" width="1002" height="832" loading="lazy"
-       alt="What the picture shows, in enough detail to stand in for it.">
-  <figcaption>Short caption. Numbered "Fig. n" automatically.</figcaption>
-</figure>
+</pre>
+<figure><img src="/media/<name>/shot.png" width="1002" height="832" loading="lazy" alt="What the picture shows, in enough detail to stand in for it.">
+<figcaption>Fig. 1  Short caption.</figcaption></figure>
+<pre>
 ```
+
+Number figures by hand in the caption (curl sees the caption text).
 
 | Content | Use |
 |---|---|
-| Diagram | ASCII first; else SVG with `currentColor`, or `class="diagram"` on a PNG (inverted in dark mode) |
+| Diagram | ASCII first; else SVG |
 | Screenshot | PNG/WebP at 2x |
 | Photo | WebP/AVIF, JPEG fallback |
 | Animation | `<video autoplay muted loop playsinline preload="none" poster=...>` MP4/WebM, not GIF; or animated WebP in `<picture>` with `<source media="(prefers-reduced-motion: no-preference)">` and a still `<img>` fallback |
 
-Always set `width` and `height`. Use `loading="lazy"` on images.
+## Favicon
+
+`favicon.svg` is a 16x16 pixel-art Hopf link (amber and white loops on
+near-black, fixed colours). `favicon.ico` (16+32) and
+`apple-touch-icon.png` (180, the 16px art at 11x plus a 2px border) are
+nearest-neighbour scaled from it, so they stay crisp. If the SVG changes,
+regenerate both the same way.
 
 ## Deploy
 
-Copy everything except `deploy/`, `.git/` and `README.md` to the web root,
-then merge `deploy/nginx.conf` into the server config. It:
+Copy everything except `deploy/`, `.git/` and `README.md` to the web
+root. Install njs (`apt install libnginx-mod-http-js`), copy
+`deploy/plain.js` to `/etc/nginx/njs/`, merge `deploy/nginx.conf`.
 
-- serves `index.txt` on `/` to curl, wget, httpie (or `Accept: text/plain`)
-- serves `index.txt` as `text/plain; charset=utf-8`
-- uses `404.html` for missing pages
+- curl, wget, httpie (or `Accept: text/plain`) asking for a page get a
+  plain-text rendering: the page text with tags stripped, links listed
+  as numbered references, images as `[image: url]`
+- `Vary: User-Agent, Accept`; charset utf-8; `404.html`; clean `/dir/`
+  URLs (`/notes/fondle` redirects to `/notes/fondle/`)
 
 Check after deploying:
 
 ```sh
-curl -s https://xcapaldi.com | head -3          # plain text
-curl -sI https://xcapaldi.com/index.txt         # text/plain; charset=utf-8
+curl -s https://xcapaldi.com | head -3                 # plain text
+curl -sI https://xcapaldi.com/notes/fondle/            # text/plain; charset=utf-8
+curl -sI -A Mozilla/5.0 https://xcapaldi.com/          # text/html
 curl -sI https://xcapaldi.com/assets/pdf/liu-2022-confin-anisot.pdf  # 200
 ```
 
@@ -98,32 +133,32 @@ once a file is reviewed.
 
 - [ ] `index.html`: final wording for the positioning lines
 - [ ] `index.html`: one paragraph on Optable work (systems, scale,
-      problems), if it can be public; mirror it in `index.txt`
-- [ ] `index.html`/`index.txt`: keep or reword "whyknot: draw knots,
+      problems), if it can be public
+- [ ] `index.html`: keep or reword "whyknot: draw knots,
       analyse them" and "Homepage under 6 KB"
-- [ ] `log.html`: reword the seeded entries, add anything not in git
-- [ ] `papers.html`: mark first-author entries with `(*)`; confirm #9 is
+- [ ] `log/index.html`: reword the seeded entries, add anything not in git
+- [ ] `papers/index.html`: mark first-author entries with `(*)`; confirm #9 is
       Small Methods (inferred from the DOI)
 - [ ] `deploy/nginx.conf`: set the real `root` path; confirm the server is
-      nginx
+      nginx and install njs
 
 ### Project notes
 
 Every page needs WHAT I'D CHANGE filled in, and its `DRAFT` line removed.
 
-- [ ] `notes/recipemd-go.html`: why Go; anything else in WHAT BROKE
-- [ ] `notes/ob-d2.html`: what you were diagramming, why D2; WHAT BROKE
-- [ ] `notes/nanoprep.html`: what the lab used before; numbers (pores,
+- [ ] `notes/recipemd-go/`: why Go; anything else in WHAT BROKE
+- [ ] `notes/ob-d2/`: what you were diagramming, why D2; WHAT BROKE
+- [ ] `notes/nanoprep/`: what the lab used before; numbers (pores,
       sizes, time per pore); hardware/lab surprises
-- [ ] `notes/cryptopals-go.html`: status (archived or resuming?); why;
+- [ ] `notes/cryptopals-go/`: status (archived or resuming?); why;
       confirm the challenge 6 findings
-- [ ] `notes/fondle.html`: status; confirm the code-reading findings; what
+- [ ] `notes/fondle/`: status; confirm the code-reading findings; what
       bit you in daily use
-- [ ] `notes/tbkm.html`: which work the Raymer model failed to describe;
+- [ ] `notes/tbkm/`: which work the Raymer model failed to describe;
       real-use numbers; the pyknotid issue
-- [ ] `notes/whyknot.html`: status; how crossings are detected; what the
+- [ ] `notes/whyknot/`: status; how crossings are detected; what the
       three program variants were for
-- [ ] `notes/arduino-uno.html`: everything (source/schematics, what
+- [ ] `notes/arduino-uno/`: everything (source/schematics, what
       "nearly" leaves out, how it was built, what broke)
 
 ### Outside this repo

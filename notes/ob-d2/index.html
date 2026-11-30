@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ob-d2 - Xavier Capaldi</title>
+<meta name="description" content="Org-babel support for D2 diagrams.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ob-d2">
+<meta property="og:description" content="Org-babel support for D2 diagrams.">
+<meta property="og:url" content="https://xcapaldi.com/notes/ob-d2/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<pre>
+<b role="heading" aria-level="1">OB-D2</b>
+<span aria-hidden="true">=====</span>
+Org-babel support for D2 diagrams.
+Source: <a href="https://github.com/xcapaldi/ob-d2">https://github.com/xcapaldi/ob-d2</a>
+Status: done (on MELPA)                   Year: 2022
+
+DRAFT. Drafted from the repo at f57f5d1; review before publishing.
+
+<b role="heading" aria-level="2">WHAT</b>
+<span aria-hidden="true">----</span>
+Evaluate D2 <a href="#r1">[1]</a> source blocks in Org mode and get the image inline:
+
+  #+BEGIN_SRC d2 :file hello.png
+  x -&gt; y: hello world
+  #+END_SRC
+
+Installable from MELPA <a href="#r2">[2]</a>.
+
+<b role="heading" aria-level="2">WHY</b>
+<span aria-hidden="true">---</span>
+TODO(xavier): what were you diagramming, and why D2 over ditaa or
+PlantUML?
+
+<b role="heading" aria-level="2">HOW</b>
+<span aria-hidden="true">---</span>
+Modelled on ob-ditaa. Shells out to the d2 binary. :file is
+required (D2 only produces images), and :flags passes extra
+arguments, such as a theme (-t 101) or sketch mode (-s).
+
+<b role="heading" aria-level="2">NUMBERS</b>
+<span aria-hidden="true">-------</span>
+91 lines of Emacs Lisp. Version 0.0.3. Requires Emacs 24.1+.
+
+<b role="heading" aria-level="2">WHAT BROKE</b>
+<span aria-hidden="true">----------</span>
+Getting onto MELPA took a handful of commits fixing formatting and
+package conventions (2023-03-11 to 2023-03-13).
+TODO(xavier): anything else?
+
+<b role="heading" aria-level="2">WHAT I&#x27;D CHANGE</b>
+<span aria-hidden="true">---------------</span>
+TODO(xavier)
+
+<b role="heading" aria-level="2">REFERENCES</b>
+<span aria-hidden="true">----------</span>
+<span id="r1">[1]</span> <a href="https://d2lang.com/">https://d2lang.com/</a>
+<span id="r2">[2]</span> <a href="https://melpa.org/#/ob-d2">https://melpa.org/#/ob-d2</a>
+</pre>
+</body>
+</html>

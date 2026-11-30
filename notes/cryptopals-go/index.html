@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cryptopals-go - Xavier Capaldi</title>
+<meta name="description" content="Solutions to the cryptopals crypto challenges in Go.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="cryptopals-go">
+<meta property="og:description" content="Solutions to the cryptopals crypto challenges in Go.">
+<meta property="og:url" content="https://xcapaldi.com/notes/cryptopals-go/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<pre>
+<b role="heading" aria-level="1">CRYPTOPALS-GO</b>
+<span aria-hidden="true">=============</span>
+Solutions to the cryptopals crypto challenges in Go.
+Source: <a href="https://github.com/xcapaldi/cryptopals-go">https://github.com/xcapaldi/cryptopals-go</a>
+Status: inactive since 2022-01            Year: 2021-2022
+
+DRAFT. Drafted from the repo at 5c929f3; review before publishing.
+TODO(xavier): status. Archived, or are you picking it back up?
+
+<b role="heading" aria-level="2">WHAT</b>
+<span aria-hidden="true">----</span>
+Challenges 1-9 of cryptopals <a href="#r1">[1]</a> (all of set 1, the start of set 2),
+one standalone Go program per challenge. Write-ups and the problem
+text live in a literate org file (README.org) that tangles to the .go
+files.
+
+<b role="heading" aria-level="2">WHY</b>
+<span aria-hidden="true">---</span>
+TODO(xavier): why cryptopals, why Go, why then?
+
+<b role="heading" aria-level="2">HOW</b>
+<span aria-hidden="true">---</span>
+Standard library only: encoding/hex, encoding/base64, crypto/aes,
+bufio, bytes. No third-party code.
+
+Breaking repeating-key XOR (challenge 6) is the interesting one:
+
+  1. guess key sizes 2..40
+  2. score each size by normalised Hamming distance between blocks
+  3. keep the three best sizes
+  4. split the ciphertext into key-size blocks, transpose
+  5. solve each column as single-byte XOR, scored by English
+     letter frequency
+  6. join the column keys into the full key
+
+<b role="heading" aria-level="2">NUMBERS</b>
+<span aria-hidden="true">-------</span>
+9 challenges solved. 700 lines of Go across 9 files. 11 commits,
+2021-12-29 to 2022-01-17.
+
+<b role="heading" aria-level="2">WHAT BROKE</b>
+<span aria-hidden="true">----------</span>
+Challenge 6 doesn't recover the key cleanly. The README says so: the
+best guess is "TER(IN$TOR X: BRIN\" TH  NOI6E" and the real key,
+"Terminator X: Bring the noise", is fixed by hand.
+
+Found while drafting these notes (2026-11-30, by running the code):
+
+- The base64 decode runs in place (Decode(src, src)) and the length
+  it returns is thrown away, so the buffer keeps trailing undecoded
+  bytes. Truncating to the decoded length improves the recovered key
+  to "TER(INATOR X: BRING THE NOISE".
+- The rest is case. The scorer folds upper case to lower case, and
+  flipping bit 0x20 of a key byte only flips the case of the letters
+  in that column, so the scorer can't tell those two keys apart.
+- Key-size ranking: the "best three" insert overwrites the first
+  slot it beats instead of shifting the others down, and the average
+  uses a fixed 4 block pairs (blockPairs is computed, then unused).
+
+TODO(xavier): confirm the above, and add whatever else bit you.
+
+<b role="heading" aria-level="2">WHAT I&#x27;D CHANGE</b>
+<span aria-hidden="true">---------------</span>
+TODO(xavier)
+
+<b role="heading" aria-level="2">REFERENCES</b>
+<span aria-hidden="true">----------</span>
+<span id="r1">[1]</span> <a href="https://cryptopals.com/">https://cryptopals.com/</a>
+</pre>
+</body>
+</html>

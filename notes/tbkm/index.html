@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tbkm - Xavier Capaldi</title>
+<meta name="description" content="Terminal braid knotting model: generate and analyse knots in the terminal.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="tbkm">
+<meta property="og:description" content="Terminal braid knotting model: generate and analyse knots in the terminal.">
+<meta property="og:url" content="https://xcapaldi.com/notes/tbkm/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<pre>
+<b role="heading" aria-level="1">TBKM</b>
+<span aria-hidden="true">====</span>
+Terminal braid knotting model: generate and analyse knots in the
+terminal.
+Source: <a href="https://github.com/xcapaldi/tbkm">https://github.com/xcapaldi/tbkm</a>
+Status: done                              Year: 2020
+
+DRAFT. Drafted from the repo at f0836a1; review before publishing.
+
+<b role="heading" aria-level="2">WHAT</b>
+<span aria-hidden="true">----</span>
+A stochastic model of knot formation in an agitated string, drawn
+entirely with Unicode box-drawing characters, so every braid and knot
+can be saved as plain text. One CLI does four things: draw a braid,
+close it into a knot, analyse the knot, or run the model many times
+and write the results to CSV.
+
+<b role="heading" aria-level="2">WHY</b>
+<span aria-hidden="true">---</span>
+From the README: Raymer and Smith's model of an agitated string <a href="#r1">[1]</a>
+(the free end of a coil randomly crosses over or under neighbouring
+loops) matched their experiments but did not describe "our
+subsequent work".
+TODO(xavier): which work? The PRE 2021 knotting paper? Say what
+tbkm got right that the original model didn't.
+
+<b role="heading" aria-level="2">HOW</b>
+<span aria-hidden="true">---</span>
+- Three starting configurations: raymer (no initial crossings),
+  peppino (free end outside all the loops), twist (peppino plus one
+  twist).
+- Each move: step forward, go left or right (probability -r), cross
+  over or under (probability -a).
+- Inactive loops (-i random, -I specific) are always crossed over,
+  modelling an end that only reaches part of the coil.
+- Analysis: the 2D drawing is parsed back into coordinates and handed
+  to pyknotid <a href="#r2">[2]</a> and SymPy for identification.
+- Drawing needs no dependencies. Only analysis needs pyknotid.
+
+<b role="heading" aria-level="2">NUMBERS</b>
+<span aria-hidden="true">-------</span>
+963 lines of Python in one file. 33 commits, the core written in a
+week (2020-04-02 to 2020-04-08).
+TODO(xavier): runs, loop counts or timings from real use, if any.
+
+<b role="heading" aria-level="2">WHAT BROKE</b>
+<span aria-hidden="true">----------</span>
+From the commit history: two bugs in coordinate generation
+(2020-04-05), then "Fix small bugs. Still have issue with pyknotid."
+(2020-04-06).
+TODO(xavier): what was the pyknotid issue, and how was it resolved?
+
+<b role="heading" aria-level="2">WHAT I&#x27;D CHANGE</b>
+<span aria-hidden="true">---------------</span>
+TODO(xavier)
+
+<b role="heading" aria-level="2">REFERENCES</b>
+<span aria-hidden="true">----------</span>
+<span id="r1">[1]</span> Raymer and Smith, Spontaneous knotting of an agitated string,
+    PNAS 104 (42), 16432-16437 (2007).
+    <a href="https://doi.org/10.1073/pnas.0611320104">https://doi.org/10.1073/pnas.0611320104</a>
+<span id="r2">[2]</span> <a href="https://github.com/SPOCKnots/pyknotid">https://github.com/SPOCKnots/pyknotid</a>
+</pre>
+</body>
+</html>
