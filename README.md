@@ -6,8 +6,8 @@ build step. Edit the files by hand.
 ## Layout
 
 Every page is HTML that looks like a ~72-column text file on desktop and
-reflows on phones. No .txt files are needed; you can add a text version
-of any page later (see Deploy).
+reflows on phones. The site is static files only: HTML, one CSS file and
+assets. No JavaScript, no build step, no server config.
 
 ```
 index.html              homepage
@@ -21,7 +21,6 @@ favicon.svg, favicon.ico, apple-touch-icon.png
 media/<name>/           images and video for notes pages
 assets/                 PDFs, images, old favicons, calculator JS (URLs stable)
 koh-calculator.html, pore-calculator.html   old JS calculators
-deploy/                 nginx.conf (not part of the site)
 ```
 
 Keep in sync by hand:
@@ -99,26 +98,19 @@ regenerate both the same way.
 
 ## Deploy
 
-Copy everything except `deploy/`, `.git/` and `README.md` to the web
-root and merge `deploy/nginx.conf` into the server config. Plain nginx,
-no modules.
+Copy everything except `.git/` and `README.md` to any static host.
 
-- Clean `/dir/` URLs (`/notes/fondle` redirects to `/notes/fondle/`),
-  charset utf-8, `404.html` for missing pages.
-- Optional text versions: drop an `index.txt` next to any page's
-  `index.html` (e.g. `/index.txt` for the homepage) and curl, wget,
-  httpie (or `Accept: text/plain`) get it as `text/plain; charset=utf-8`.
-  Pages without one serve HTML to everyone. Keep a `.txt` in sync with
-  its page by hand.
-- `Vary: User-Agent, Accept` so caches keep both versions.
+- Clean URLs (`/log/`, `/notes/fondle/`) are folders with an
+  `index.html`, which every static host serves.
+- `404.html` at the root is picked up automatically by most hosts
+  (GitHub Pages, Netlify, Cloudflare Pages); elsewhere, point the host's
+  404 setting at it.
+- Every page declares `<meta charset="utf-8">`, so accents render
+  whatever the host sends.
 
-Check after deploying:
-
-```sh
-curl -sI https://xcapaldi.com/                         # 200 text/html (text/plain if /index.txt exists)
-curl -sI https://xcapaldi.com/notes/fondle             # 301 to /notes/fondle/
-curl -sI https://xcapaldi.com/assets/pdf/liu-2022-confin-anisot.pdf  # 200
-```
+Check after deploying: `/`, `/log/`, `/notes/fondle/`, a missing page
+(404 page shows), and an old asset such as
+`/assets/pdf/liu-2022-confin-anisot.pdf`.
 
 ## TODO
 
@@ -135,8 +127,6 @@ once a file is reviewed.
 - [ ] `log/index.html`: reword the seeded entries, add anything not in git
 - [ ] `papers/index.html`: mark first-author entries with `(*)`; confirm #9 is
       Small Methods (inferred from the DOI)
-- [ ] `deploy/nginx.conf`: set the real `root` path; confirm the server is
-      nginx
 
 ### Project notes
 
