@@ -6,8 +6,8 @@ build step. Edit the files by hand.
 ## Layout
 
 Every page is HTML that looks like a ~72-column text file on desktop and
-reflows on phones. There are no .txt files; curl gets a plain-text
-rendering of any page, hard-wrapped at 72 (see Deploy).
+reflows on phones. No .txt files are needed; you can add a text version
+of any page later (see Deploy).
 
 ```
 index.html              homepage
@@ -21,7 +21,7 @@ favicon.svg, favicon.ico, apple-touch-icon.png
 media/<name>/           images and video for notes pages
 assets/                 PDFs, images, old favicons, calculator JS (URLs stable)
 koh-calculator.html, pore-calculator.html   old JS calculators
-deploy/                 nginx.conf + plain.js (not part of the site)
+deploy/                 nginx.conf (not part of the site)
 ```
 
 Keep in sync by hand:
@@ -34,8 +34,8 @@ Keep in sync by hand:
 ## Writing a page
 
 Copy an existing page (`notes/nanoprep/index.html` has figures) and edit.
-Don't hard-wrap prose: the browser wraps it on screen and `plain.js`
-wraps it at 72 for curl. Only `<pre>` keeps its line breaks.
+Don't hard-wrap prose: the browser wraps it. Only `<pre>` keeps its
+line breaks.
 
 | Want | Markup |
 |---|---|
@@ -80,7 +80,7 @@ blocks:
 <figcaption>Fig. 1  Short caption.</figcaption></figure>
 ```
 
-Number figures by hand in the caption (curl sees the caption text).
+Number figures by hand in the caption.
 
 | Content | Use |
 |---|---|
@@ -100,23 +100,23 @@ regenerate both the same way.
 ## Deploy
 
 Copy everything except `deploy/`, `.git/` and `README.md` to the web
-root. Install njs (`apt install libnginx-mod-http-js`), copy
-`deploy/plain.js` to `/etc/nginx/njs/`, merge `deploy/nginx.conf`.
+root and merge `deploy/nginx.conf` into the server config. Plain nginx,
+no modules.
 
-- curl, wget, httpie (or `Accept: text/plain`) asking for a page (a URL
-  ending in `/`) get a plain-text rendering laid out at 72 columns:
-  wrapped paragraphs, hanging indents, `<pre>` verbatim, links listed as
-  numbered references, images as `[image: url]`. Calculators, PDFs and
-  images are served as-is.
-- `Vary: User-Agent, Accept`; charset utf-8; `404.html`; clean `/dir/`
-  URLs (`/notes/fondle` redirects to `/notes/fondle/`)
+- Clean `/dir/` URLs (`/notes/fondle` redirects to `/notes/fondle/`),
+  charset utf-8, `404.html` for missing pages.
+- Optional text versions: drop an `index.txt` next to any page's
+  `index.html` (e.g. `/index.txt` for the homepage) and curl, wget,
+  httpie (or `Accept: text/plain`) get it as `text/plain; charset=utf-8`.
+  Pages without one serve HTML to everyone. Keep a `.txt` in sync with
+  its page by hand.
+- `Vary: User-Agent, Accept` so caches keep both versions.
 
 Check after deploying:
 
 ```sh
-curl -s https://xcapaldi.com | head -3                 # plain text
-curl -sI https://xcapaldi.com/notes/fondle/            # text/plain; charset=utf-8
-curl -sI -A Mozilla/5.0 https://xcapaldi.com/          # text/html
+curl -sI https://xcapaldi.com/                         # 200 text/html (text/plain if /index.txt exists)
+curl -sI https://xcapaldi.com/notes/fondle             # 301 to /notes/fondle/
 curl -sI https://xcapaldi.com/assets/pdf/liu-2022-confin-anisot.pdf  # 200
 ```
 
@@ -136,7 +136,7 @@ once a file is reviewed.
 - [ ] `papers/index.html`: mark first-author entries with `(*)`; confirm #9 is
       Small Methods (inferred from the DOI)
 - [ ] `deploy/nginx.conf`: set the real `root` path; confirm the server is
-      nginx and install njs
+      nginx
 
 ### Project notes
 
